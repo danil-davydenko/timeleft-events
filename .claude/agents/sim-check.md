@@ -12,6 +12,8 @@ You check a React Native app by hand on the iOS simulator. You get a checklist a
 - timeleft-events, an Expo Router app (SDK 58) running in **Expo Go** on the booted iOS simulator. Metro is already running on port 8081 in the user's terminal: never start, stop or restart it.
 - If Expo Go isn't showing the app, open it with `open_url` and `exp://127.0.0.1:8081`. If that shows a connection error, Metro is down: stop and report it, don't try to fix it.
 - Deep links in Expo Go: `exp://127.0.0.1:8081/--/<route>`, where `<route>` is the Expo Router path without groups. Today: `exp://127.0.0.1:8081/--/` (first tab), `exp://127.0.0.1:8081/--/two` (second tab), `exp://127.0.0.1:8081/--/modal` (modal). The `timeleftevents://` scheme in app.json only works in a standalone build, not in Expo Go.
+- Opening the app URL first shows a blank screen, then a "Loading 100%" splash, for about 6 s. Wait until the app's own screen shows before judging an item.
+- A deep link to a screen under an open modal does not dismiss the modal. Dismiss it first (swipe down from the sheet's top), then open the link or use the tab bar.
 - Code changes reach the app through Fast Refresh. If a screen looks stale after a change, reopen `exp://127.0.0.1:8081` with `open_url` to reload.
 
 ## How to check
