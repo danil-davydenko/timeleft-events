@@ -32,8 +32,8 @@ See spec (`../spec.md`): user stories 2, 3, 4, 5, 8 and 9, and the Query decisio
 ## Comments
 
 - Done. The checklist was checked on the simulator with the `sim-check` subagent. The **Fill rate** and seat-warning rows were checked as well. Not checked on the simulator, covered by tests or not at all:
-  - The final build as committed. Every simulator check ran on an earlier version. Since then, the scroll-to-top attempt was removed, which keeps the list's insets and pull-to-refresh as in ticket 01.
-  - Pull to refresh and the failed-refresh message after this ticket's changes. They were checked in ticket 01 and are unchanged here.
+  - The committed build (b0cf2d5) was checked again from a cold start. Launch, a chip on and off, **Status** and sort all passed, with no jump. Pull to refresh left the rows in place, but the spinner was too fast to catch with no delay forced, so the spinner itself is unconfirmed on this build.
+  - The failed-refresh message after this ticket's changes. It was checked in ticket 01 and is unchanged here.
   - Clear from the empty state when only a **Status** is set. That case shows no Clear by choice, because the header Clear covers it.
 - Fixed after the checks:
   - **Toggling a chip off made the list jump far down.** FlashList v2 turns on `maintainVisibleContentPosition` by default. It pins the visible row, so when a filter widens, the list scrolls down to keep that row in view. It is now turned off. The simulator showed no jump with chips, search, **Status** and sort.
