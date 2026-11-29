@@ -56,7 +56,6 @@ export function parseEvents(raw: unknown): ParseResult {
     };
     if (!isObject(record) || !id) return report('dropped', 'not an event record');
     if (seen.has(id)) return report('dropped', `duplicate id ${id}, keeping the first`);
-    seen.add(id);
 
     const rawType = record.type;
     const type = typeof rawType === 'string' ? rawType.trim().toLowerCase() : '';
@@ -97,6 +96,8 @@ export function parseEvents(raw: unknown): ParseResult {
       report('warning', `no time zone for "${city.name}", using the device's (${timeZone})`);
     }
 
+    // Marked only once kept, so a dropped record doesn't block a valid one with the same ID.
+    seen.add(id);
     events.push({
       id,
       type,

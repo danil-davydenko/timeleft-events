@@ -9,7 +9,7 @@ See spec (`../spec.md`): user stories 10, 11, 12 and the not-found part of 14; t
 
 **Blocked by:** 02 (Find events with stats, search, filters and sort). Nothing in 02 is needed; this order just keeps the chain linear.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Tapping a row opens the detail screen, and its type, date, time, **Zone**, **City** and seats match that row.
 - [x] A **Cancelled** **Event** opened from the **Cancelled** count shows its **Cancelled** state. A **Full** one shows **Full**.

@@ -133,6 +133,16 @@ describe('parseEvents', () => {
     expect(issues).toEqual([expect.objectContaining({ index: 1, id: 'evt_219', action: 'dropped' })]);
   });
 
+  it('keeps a valid duplicate when the first record with that ID was dropped', () => {
+    const { events, issues } = parseEvents([
+      rawEvent({ id: 'evt_219', date: 'not a date' }),
+      rawEvent({ id: 'evt_219', type: 'run' }),
+    ]);
+
+    expect(events.map((e) => [e.id, e.type])).toEqual([['evt_219', 'run']]);
+    expect(issues).toEqual([expect.objectContaining({ index: 0, id: 'evt_219', action: 'dropped' })]);
+  });
+
   it('never throws on a bad record, and keeps the good ones around it', () => {
     const feed = [
       rawEvent({ id: 'evt_a' }),

@@ -1,6 +1,7 @@
 import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 
 import { Text, View, useThemeColor } from '@/components/Themed';
+import Sizes from '@/constants/Sizes';
 import Spacing from '@/constants/Spacing';
 import type { Status } from '@/domain/events';
 
@@ -105,7 +106,7 @@ const styles = StyleSheet.create({
     marginTop: Spacing.sm,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
-    borderRadius: Spacing.sm,
+    borderRadius: Sizes.radius.control,
     borderWidth: 1,
   },
   buttonText: { fontSize: 16, fontWeight: '600' },
