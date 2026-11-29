@@ -1,70 +1,53 @@
+import { useRouter } from 'expo-router';
 import { memo } from 'react';
-import { StyleSheet } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
+import { Seats } from '@/components/Seats';
 import { Text, View, useThemeColor } from '@/components/Themed';
-import Sizes from '@/constants/Sizes';
 import Spacing from '@/constants/Spacing';
 import {
-  fillRate,
+  fillPercent,
   formatEventTime,
   formatPlace,
   formatSeats,
-  hasFewSeatsLeft,
-  seatsLeft,
   type Event,
 } from '@/domain/events';
 
-export const EventRow = memo(function EventRow({ event }: { event: Event }) {
+/** `now` decides whether the date shows its year. Keep it stable so rows stay memoized. */
+export const EventRow = memo(function EventRow({ event, now }: { event: Event; now: Date }) {
   const muted = useThemeColor({}, 'textMuted');
   const separator = useThemeColor({}, 'separator');
+  const background = useThemeColor({}, 'background');
+  const pressedBackground = useThemeColor({}, 'chip');
+  const router = useRouter();
+  const time = formatEventTime(event, now);
+  const place = formatPlace(event);
 
   return (
-    <View testID="event-row" style={[styles.row, { borderBottomColor: separator }]}>
-      <View style={styles.main}>
+    <Pressable
+      testID="event-row"
+      accessibilityRole="button"
+      accessibilityLabel={`${event.type}, ${place}, ${time}, ${seatsLabel(event)}`}
+      onPress={() => router.push({ pathname: '/events/[id]', params: { id: event.id } })}
+      style={({ pressed }) => [
+        styles.row,
+        { borderBottomColor: separator, backgroundColor: pressed ? pressedBackground : background },
+      ]}>
+      <View style={styles.main} lightColor="transparent" darkColor="transparent">
         <Text style={styles.type}>{event.type}</Text>
-        <Text style={[styles.secondary, { color: muted }]}>{formatPlace(event)}</Text>
-        <Text style={[styles.secondary, { color: muted }]}>{formatEventTime(event.eventTime)}</Text>
+        <Text style={[styles.secondary, { color: muted }]}>{place}</Text>
+        <Text style={[styles.secondary, { color: muted }]}>{time}</Text>
       </View>
       <Seats event={event} />
-    </View>
+    </Pressable>
   );
 });
 
-/** Seats label over a Fill rate bar. Few seats left or Full stands out by color and weight. */
-function Seats({ event }: { event: Event }) {
-  const colors = {
-    text: useThemeColor({}, 'text'),
-    muted: useThemeColor({}, 'textMuted'),
-    tint: useThemeColor({}, 'tint'),
-    warning: useThemeColor({}, 'warning'),
-    danger: useThemeColor({}, 'danger'),
-    track: useThemeColor({}, 'separator'),
-  };
-
-  if (event.cancelled) {
-    return <Text style={[styles.seats, styles.strong, { color: colors.danger }]}>Cancelled</Text>;
-  }
-
-  const fill = fillRate(event);
-  const label = formatSeats(event);
-  if (fill === null) return <Text style={[styles.seats, { color: colors.muted }]}>{label}</Text>;
-
-  const percent = Math.round(fill * 100);
-  const level = seatsLeft(event) === 0 ? 'full' : hasFewSeatsLeft(event) ? 'few' : 'open';
-  const { color, barColor } = {
-    full: { color: colors.text, barColor: colors.text },
-    few: { color: colors.warning, barColor: colors.warning },
-    open: { color: colors.muted, barColor: colors.tint },
-  }[level];
-
-  return (
-    <View style={styles.side} accessible accessibilityLabel={`${label}, ${percent}% full`}>
-      <Text style={[styles.seats, level !== 'open' && styles.strong, { color }]}>{label}</Text>
-      <View style={[styles.track, { backgroundColor: colors.track }]}>
-        <View style={[styles.bar, { width: `${percent}%`, backgroundColor: barColor }]} />
-      </View>
-    </View>
-  );
+/** What the row's seats column says, for screen readers. */
+function seatsLabel(event: Event): string {
+  if (event.cancelled) return 'Cancelled';
+  const percent = fillPercent(event);
+  return percent === null ? formatSeats(event) : `${formatSeats(event)}, ${percent}% full`;
 }
 
 const styles = StyleSheet.create({
@@ -79,9 +62,4 @@ const styles = StyleSheet.create({
   main: { flex: 1, gap: Spacing.xs / 2 },
   type: { fontSize: 17, fontWeight: '600' },
   secondary: { fontSize: 14 },
-  side: { alignItems: 'flex-end', gap: Spacing.xs },
-  seats: { fontSize: 14, fontWeight: '500' },
-  strong: { fontWeight: '700' },
-  track: { ...Sizes.fillBar, borderRadius: Sizes.radius.bar, overflow: 'hidden' },
-  bar: { height: '100%', borderRadius: Sizes.radius.bar },
 });

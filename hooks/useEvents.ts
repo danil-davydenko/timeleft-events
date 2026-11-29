@@ -16,8 +16,8 @@ async function fetchEvents({ signal }: { signal: AbortSignal }): Promise<unknown
  * plain refetch: the CDN ignores query strings (questions.md #12). A failed
  * refetch keeps the last data and sets `isRefetchError`.
  */
-export function useEvents() {
-  const query = useQuery({ queryKey: ['events'], queryFn: fetchEvents, select: parseEvents });
+export function useEvents({ refetchOnMount = true }: { refetchOnMount?: boolean } = {}) {
+  const query = useQuery({ queryKey: ['events'], queryFn: fetchEvents, select: parseEvents, refetchOnMount });
   useParseIssueLog(query.data);
   return query;
 }

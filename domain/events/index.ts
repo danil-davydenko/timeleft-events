@@ -1,4 +1,5 @@
-export { fillRate, formatEventTime, formatPlace, formatSeats, hasFewSeatsLeft, seatsLeft } from './format';
+export { fillPercent, fillRate, formatEventTime, formatPlace, formatSeats, hasFewSeatsLeft, seatsLeft } from './format';
+export { eventIdFromLink, sharedLink } from './link';
 export { parseEvents } from './parse';
 export { DEFAULT_QUERY, clearQuery, eventFacets, isFiltered, queryEvents } from './query';
 export { eventStatus } from './status';

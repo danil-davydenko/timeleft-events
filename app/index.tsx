@@ -17,7 +17,6 @@ import {
 } from '@/domain/events';
 import { useEvents } from '@/hooks/useEvents';
 
-const renderItem = ({ item }: { item: Event }) => <EventRow event={item} />;
 const keyExtractor = (item: Event) => item.id;
 const MAINTAIN_POSITION_OFF = { disabled: true };
 
@@ -31,10 +30,9 @@ export default function EventsScreen() {
 
   const facets = useMemo(() => eventFacets(data?.events ?? []), [data]);
   // "Now" is when the feed was fetched, so Statuses are stable between refreshes.
-  const { items, stats } = useMemo(
-    () => queryEvents(data?.events ?? [], query, new Date(dataUpdatedAt)),
-    [data, query, dataUpdatedAt]
-  );
+  const now = useMemo(() => new Date(dataUpdatedAt), [dataUpdatedAt]);
+  const { items, stats } = useMemo(() => queryEvents(data?.events ?? [], query, now), [data, query, now]);
+  const renderItem = useCallback(({ item }: { item: Event }) => <EventRow event={item} now={now} />, [now]);
 
   const onSearch = useCallback(
     (search: string) => setQuery((q) => (q.search === search ? q : { ...q, search })),

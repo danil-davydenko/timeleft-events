@@ -13,6 +13,11 @@ export {
   ErrorBoundary,
 } from 'expo-router';
 
+export const unstable_settings = {
+  // A Shared link opened from a closed app still gets Back to the list.
+  anchor: 'index',
+};
+
 // One retry: a broken network reaches the error state in about a second, not seven.
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
 
@@ -62,6 +67,7 @@ function RootLayoutNav() {
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         <Stack>
           <Stack.Screen name="index" options={{ title: 'Events' }} />
+          <Stack.Screen name="events/[id]" options={{ title: 'Event' }} />
         </Stack>
       </ThemeProvider>
     </QueryClientProvider>

@@ -22,7 +22,7 @@ function formatterFor(timeZone: string): Intl.DateTimeFormat {
 }
 
 /** What a wall clock in `timeZone` reads at the instant `now`, as an EventTime. */
-function wallClockAt(now: Date, timeZone: string): EventTime {
+export function wallClockAt(now: Date, timeZone: string): EventTime {
   const parts: Record<string, string> = {};
   for (const { type, value } of formatterFor(timeZone).formatToParts(now)) parts[type] = value;
   return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;

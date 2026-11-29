@@ -37,7 +37,7 @@ describe('events screen', () => {
     fetchMock.mockResolvedValue(ok(feed));
     await renderScreen();
 
-    expect(await screen.findByText('Fri 5 Jun · 08:30')).toBeOnTheScreen();
+    expect(await screen.findByText('Fri 5 Jun 2099 · 08:30')).toBeOnTheScreen();
     const rows = screen.getAllByTestId('event-row');
     expect(rows).toHaveLength(2);
 
@@ -47,7 +47,7 @@ describe('events screen', () => {
 
     expect(screen.getByText('drink')).toBeOnTheScreen();
     expect(screen.getByText('11th · Paris')).toBeOnTheScreen();
-    expect(screen.getByText('Sat 12 Dec · 19:00')).toBeOnTheScreen();
+    expect(screen.getByText('Sat 12 Dec 2099 · 19:00')).toBeOnTheScreen();
     expect(screen.getByText('Full')).toBeOnTheScreen();
 
     expect(screen.queryByText('brunch')).not.toBeOnTheScreen();
@@ -64,7 +64,7 @@ describe('events screen', () => {
 
     await fireEvent.press(retry);
 
-    expect(await screen.findByText('Sat 12 Dec · 19:00')).toBeOnTheScreen();
+    expect(await screen.findByText('Sat 12 Dec 2099 · 19:00')).toBeOnTheScreen();
     expect(screen.queryByText("Couldn't load events")).not.toBeOnTheScreen();
   });
 
