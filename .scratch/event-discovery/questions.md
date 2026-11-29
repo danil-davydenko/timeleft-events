@@ -25,3 +25,7 @@ Questions the brief and the data leave open, with the call we made for now. Thes
 13. **Booking.** "Learn more before deciding to book" assumes a booking step that the brief doesn't define. The detail screen stops at seats left, Full or Cancelled.
 14. **Search tolerance.** We ignore case and accents but not typos. A typo-tolerant search would rank results by match score, which conflicts with the user's chosen sort. That needs a product call.
 15. **Shared link format.** The link comes from `Linking.createURL`, which gives an `exp://` URL in Expo Go. A production build needs a real scheme or universal links with a web fallback for people who don't have the app.
+
+## Resilience
+
+16. **No refetch on reconnect.** Coming back to the app from the background refetches the list (TanStack Query's `focusManager` is wired to `AppState`), so "now" and seat counts move forward. Getting the network back does not: in React Native TanStack Query can't see connectivity unless `onlineManager` is wired up, which needs `expo-network`. Until then, a user who was offline pulls to refresh.
