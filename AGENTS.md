@@ -59,3 +59,17 @@ Docs: https://docs.expo.dev/eas/index.md
 
 ### Rules
 - A rule I ask for goes into a repo file: code rules into `CODING_STANDARDS.md`, how-we-work rules here or into `.claude/agents/`. Not into memory: the next chat may not have it.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs are local markdown files under `.scratch/<feature>/`, committed to git. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`, recorded as a `Status:` line in each ticket. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
