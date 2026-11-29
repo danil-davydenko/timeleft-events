@@ -61,7 +61,7 @@ function RootLayoutNav() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         <Stack>
-          <Stack.Screen name="index" options={{ title: 'Upcoming events' }} />
+          <Stack.Screen name="index" options={{ title: 'Events' }} />
         </Stack>
       </ThemeProvider>
     </QueryClientProvider>

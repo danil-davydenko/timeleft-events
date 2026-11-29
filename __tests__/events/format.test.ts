@@ -1,4 +1,4 @@
-import { formatEventTime, formatSeats, parseEvents } from '@/domain/events';
+import { formatEventTime, formatSeats, hasFewSeatsLeft, parseEvents } from '@/domain/events';
 import { losAngeles, rawEvent } from '@/__fixtures__/events';
 
 const event = (overrides: Record<string, unknown>) => parseEvents([rawEvent(overrides)]).events[0];
@@ -26,5 +26,24 @@ describe('formatSeats', () => {
     [{ booked: 4, capacity: 'lots' }, 'Seats unknown'],
   ])('%j → %s', (seats, label) => {
     expect(formatSeats(event(seats))).toBe(label);
+  });
+});
+
+describe('hasFewSeatsLeft', () => {
+  const withSeats = (booked: number | null, capacity: number) =>
+    parseEvents([rawEvent({ booked, capacity })]).events[0];
+
+  it('warns at 2 seats left or fewer, whatever the capacity', () => {
+    expect(hasFewSeatsLeft(withSeats(4, 6))).toBe(true);
+    expect(hasFewSeatsLeft(withSeats(59, 60))).toBe(true);
+    expect(hasFewSeatsLeft(withSeats(52, 60))).toBe(false);
+    expect(hasFewSeatsLeft(withSeats(3, 6))).toBe(false);
+  });
+
+  it('does not warn when Full, overbooked or seats are unknown', () => {
+    expect(hasFewSeatsLeft(withSeats(6, 6))).toBe(false);
+    expect(hasFewSeatsLeft(withSeats(9, 6))).toBe(false);
+    expect(hasFewSeatsLeft(withSeats(null, 6))).toBe(false);
+    expect(hasFewSeatsLeft(withSeats(0, 0))).toBe(false);
   });
 });

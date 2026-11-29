@@ -33,6 +33,23 @@ function wallClockAt(now: Date, timeZone: string): EventTime {
  * on the clock in the Event's City (ADR 0001).
  */
 export function eventStatus(event: Event, now: Date): Status {
-  if (event.cancelled) return 'cancelled';
-  return event.eventTime > wallClockAt(now, event.city.timeZone) ? 'upcoming' : 'past';
+  return statusClock(now)(event);
+}
+
+/**
+ * `eventStatus` for many Events at one "now": reads each City's clock once instead
+ * of once per Event.
+ */
+export function statusClock(now: Date): (event: Event) => Status {
+  const clocks = new Map<string, EventTime>();
+  return (event) => {
+    if (event.cancelled) return 'cancelled';
+    const { timeZone } = event.city;
+    let clock = clocks.get(timeZone);
+    if (clock === undefined) {
+      clock = wallClockAt(now, timeZone);
+      clocks.set(timeZone, clock);
+    }
+    return event.eventTime > clock ? 'upcoming' : 'past';
+  };
 }

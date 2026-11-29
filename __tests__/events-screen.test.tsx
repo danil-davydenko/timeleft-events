@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 
 import EventsScreen from '@/app/index';
 import { paris, rawEvent } from '@/__fixtures__/events';
@@ -73,5 +73,48 @@ describe('events screen', () => {
     await renderScreen();
 
     expect(await screen.findByText('No upcoming events')).toBeOnTheScreen();
+  });
+
+  it('narrows the rows and the stats as a search is typed', async () => {
+    fetchMock.mockResolvedValue(ok(feed));
+    await renderScreen();
+    await screen.findByRole('button', { name: 'Upcoming, 2' });
+
+    await fireEvent.changeText(screen.getByLabelText('Search events'), 'MARAIS');
+
+    expect(await screen.findByRole('button', { name: 'Upcoming, 1' })).toBeOnTheScreen();
+    expect(screen.getAllByTestId('event-row')).toHaveLength(1);
+    expect(screen.getByText('Le Marais · Paris')).toBeOnTheScreen();
+  });
+
+  it('switches Status when a count is tapped, keeping the other counts', async () => {
+    fetchMock.mockResolvedValue(ok(feed));
+    await renderScreen();
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Past, 1' }));
+
+    expect(await screen.findByText('brunch')).toBeOnTheScreen();
+    expect(screen.getAllByTestId('event-row')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Upcoming, 2' })).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Cancelled, 1' }));
+    expect(await screen.findByText('dinner')).toBeOnTheScreen();
+    const [row] = screen.getAllByTestId('event-row');
+    expect(within(row).getByText('Cancelled')).toBeOnTheScreen();
+  });
+
+  it('offers Clear when a search matches nothing, and Clear brings the rows back', async () => {
+    fetchMock.mockResolvedValue(ok(feed));
+    await renderScreen();
+    await screen.findByRole('button', { name: 'Upcoming, 2' });
+
+    await fireEvent.changeText(screen.getByLabelText('Search events'), 'tokyo');
+    expect(await screen.findByText('No events match')).toBeOnTheScreen();
+
+    const clears = screen.getAllByRole('button', { name: 'Clear' });
+    await fireEvent.press(clears[clears.length - 1]);
+
+    await waitFor(() => expect(screen.getAllByTestId('event-row')).toHaveLength(2));
+    expect(screen.getByLabelText('Search events')).toHaveDisplayValue('');
   });
 });

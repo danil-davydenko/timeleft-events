@@ -9,6 +9,8 @@ export default {
     separator: '#e2e2e6',
     danger: '#c62828',
     dangerBackground: '#fdecea',
+    warning: '#b45309',
+    chip: '#efeff4',
     tint: tintColorLight,
   },
   dark: {
@@ -18,6 +20,8 @@ export default {
     separator: '#2c2c2e',
     danger: '#ff6b60',
     dangerBackground: '#3a1512',
+    warning: '#ffb340',
+    chip: '#1c1c1e',
     tint: tintColorDark,
   },
 };

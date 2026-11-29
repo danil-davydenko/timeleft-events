@@ -15,6 +15,8 @@ You check a React Native app by hand on the iOS simulator. You get a checklist a
 - Opening the app URL first shows a blank screen, then a "Loading 100%" splash, for about 6 s. Wait until the app's own screen shows before judging an item.
 - A deep link to a screen under an open modal or sheet does not dismiss it. Dismiss it first (swipe down from the sheet's top), then open the link.
 - Code changes reach the app through Fast Refresh, which keeps state (for example data already fetched). `open_url` on a running app only brings Expo Go to the front: it does not restart the JS. For a real reload (a cold start of the app's JS), tap the floating gear button Expo Go shows at the top right and choose Reload.
+- Typing: tap the field to focus it, then `text` with the string. To empty a field, tap it, then `press_key` `select_all` and `delete`. Search waits 250 ms after the last keystroke, so wait about 1 s before judging the rows. If the on-screen keyboard covers what you need to see, `set_keyboard` `hide`.
+- Menus in this app (for example the sort menu) are plain buttons that expand inline under their button: tap to open, tap an option. They aren't native popovers.
 - Pull to refresh needs a slow drag: `touch_path` from about y=250 down to y=600 over about 1 s, hold about 500 ms, then release. A quick `swipe` doesn't trigger it.
 
 ## How to check

@@ -2,6 +2,7 @@ import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 
 import { Text, View, useThemeColor } from '@/components/Themed';
 import Spacing from '@/constants/Spacing';
+import type { Status } from '@/domain/events';
 
 export function LoadingState() {
   return (
@@ -29,12 +30,29 @@ export function ErrorState({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-export function EmptyState() {
+/** With `onClear`, nothing matched the filters; without, there is nothing in this Status. */
+export function EmptyState({ status, onClear }: { status: Status; onClear?: () => void }) {
+  const tint = useThemeColor({}, 'tint');
   const muted = useThemeColor({}, 'textMuted');
+  if (!onClear) {
+    return (
+      <View style={styles.empty}>
+        <Text style={styles.title}>No {status} events</Text>
+        <Text style={[styles.body, { color: muted }]}>Pull down to check again.</Text>
+      </View>
+    );
+  }
   return (
     <View style={styles.empty}>
-      <Text style={styles.title}>No upcoming events</Text>
-      <Text style={[styles.body, { color: muted }]}>Pull down to check again.</Text>
+      <Text style={styles.title}>No events match</Text>
+      <Text style={[styles.body, { color: muted }]}>Try another search or filter.</Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Clear"
+        onPress={onClear}
+        style={({ pressed }) => [styles.button, { borderColor: tint, opacity: pressed ? 0.6 : 1 }]}>
+        <Text style={[styles.buttonText, { color: tint }]}>Clear</Text>
+      </Pressable>
     </View>
   );
 }

@@ -23,6 +23,28 @@ export function seatsLeft(event: Event): number | null {
   return Math.max(0, capacity - booked);
 }
 
+/**
+ * Share of seats booked, 0 to 1, or `null` when unknown (same cases as `seatsLeft`).
+ * Overbooked counts as 1.
+ */
+export function fillRate(event: Event): number | null {
+  const { booked, capacity } = event;
+  if (booked === null || capacity === null || capacity === 0) return null;
+  return Math.min(1, booked / capacity);
+}
+
+/** At or below this many seats left, a row warns that the Event is almost Full. */
+const FEW_SEATS = 2;
+
+/**
+ * True when only a few seats are left but the Event isn't Full. Judged on seats left,
+ * not Fill rate: guests read the number ("2 seats left"), not a percentage.
+ */
+export function hasFewSeatsLeft(event: Event): boolean {
+  const left = seatsLeft(event);
+  return left !== null && left > 0 && left <= FEW_SEATS;
+}
+
 export function formatSeats(event: Event): string {
   const left = seatsLeft(event);
   if (left === null) return 'Seats unknown';
