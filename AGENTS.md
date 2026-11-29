@@ -1,5 +1,10 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+## This app
+
+- Runs in **Expo Go** (SDK 58) on the iOS simulator. We stay in Expo Go: no prebuild, no development build, no `expo run:ios|android`.
+- The user runs Metro in their own terminal on port 8081. Don't start, stop or restart it (`npx expo start`); assume the app is live there. If it seems down, ask.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
@@ -14,18 +19,16 @@ Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
 
 ```bash
 npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
+npm run lint                # lint (expo lint)
+npm test                    # jest (jest-expo + @testing-library/react-native), tests in __tests__/
 npx tsc --noEmit            # typecheck
 npx expo-doctor             # diagnose dependency and config issues
 npx expo install --fix      # fix incompatible package versions
 ```
 
-Run lint and typecheck before declaring any task done.
-
 ## Navigation & Routing
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
+- Use **Expo Router** for all navigation. Routes live in `app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `app/`.
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Docs: https://docs.expo.dev/router/introduction.md
 
@@ -37,5 +40,22 @@ Docs: https://docs.expo.dev/eas/index.md
 ## Rules
 
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
+- Expo Go only includes its bundled native modules. This app stays in Expo Go, so a library that needs native code not in Expo Go is not an option: find an alternative.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## How we work here
+
+### Runtime
+- The app runs in Expo Go. Only libraries that ship in Expo Go; no prebuild, no dev build.
+- Add packages with `npx expo install <pkg>`.
+
+### Before done
+- `npx tsc --noEmit`, `npm run lint` and `npm test` pass.
+- Code follows `CODING_STANDARDS.md`.
+
+### Simulator
+- Simulator checks go through the `sim-check` subagent with the ticket's checklist. The main chat doesn't drive the simulator.
+- Force failure and slow states in code before a check (wrong URL, a delay), revert after.
+
+### Rules
+- A rule I ask for goes into a repo file: code rules into `CODING_STANDARDS.md`, how-we-work rules here or into `.claude/agents/`. Not into memory: the next chat may not have it.
